@@ -1,0 +1,22 @@
+# claude-skills
+
+Ariel Torres's Claude Code skills, published as a plugin marketplace. Each plugin installs on its own.
+
+## Install
+
+```bash
+claude plugin marketplace add PyKestrel/claude-skills
+claude plugin install <plugin>@ariel-skills
+```
+
+Update later with `claude plugin marketplace update ariel-skills`, then `claude plugin update <plugin>@ariel-skills`.
+
+## Plugins
+
+- [deep-dive-post](plugins/deep-dive-post/README.md): research, write, fact-check and draft Cloudflare-style technical blog posts for an EmDash blog.
+
+## Adding a skill
+
+1. Create `plugins/<name>/.claude-plugin/plugin.json` and `plugins/<name>/skills/<name>/SKILL.md`.
+2. Add `{ "name": "<name>", "source": "./plugins/<name>", "description": "..." }` to `plugins` in `.claude-plugin/marketplace.json`.
+3. Run `claude plugin validate --strict .` before pushing.

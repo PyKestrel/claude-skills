@@ -1,0 +1,16 @@
+{
+  "name": "ariel-skills",
+  "owner": {
+    "name": "Ariel Torres"
+  },
+  "metadata": {
+    "description": "Ariel Torres's Claude Code skills."
+  },
+  "plugins": [
+    {
+      "name": "deep-dive-post",
+      "source": "./plugins/deep-dive-post",
+      "description": "Cloudflare-style technical blog posts for an EmDash blog, researched and fact-checked by subagents."
+    }
+  ]
+}
