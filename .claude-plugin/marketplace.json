@@ -11,6 +11,11 @@
       "name": "deep-dive-post",
       "source": "./plugins/deep-dive-post",
       "description": "Cloudflare-style technical blog posts for an EmDash blog, researched and fact-checked by subagents."
+    },
+    {
+      "name": "agency-design",
+      "source": "./plugins/agency-design",
+      "description": "Design and build websites, product UI and motion the way the Clay and Cuberto agencies do: strategy first, one visual idea, token-based systems, purposeful motion with code recipes, accessibility and performance built in."
     }
   ]
 }

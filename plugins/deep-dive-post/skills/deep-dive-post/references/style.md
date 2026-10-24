@@ -99,7 +99,8 @@ The whole story in the first paragraph (when, what broke, cause, fix) → how th
 
 ## Sourcing and certainty
 
-- **Link inline, at the claim,** to the primary source, as deep as possible: the RFC section, the IEEE clause, the vendor doc page, the man page, the commit. A reader should be able to check any sentence in one click. No footnotes.
+- **Link inline, at the claim,** to the primary source, as deep as possible: the RFC section, the IEEE clause, the vendor doc page, the man page, the commit. A reader should be able to check any sentence in one click. No footnote markers.
+- **Then list every source in a `## Sources` section at the end of the post** (see below). Inline links serve the reader in the moment. The Sources section shows at a glance what the post rests on, and it survives when a sentence is edited or a link rots.
 - **Link the author's own earlier posts** for background. This blog has a back catalogue (LLDP, MPLS, PowerShell networking), so use it.
 - **Keep caveats next to the number they qualify,** not in a disclaimer at the end.
 - **Disclose method for any measurement:**
@@ -109,6 +110,30 @@ The whole story in the first paragraph (when, what broke, cause, fix) → how th
   - anything excluded;
   - why it was done that way.
 - **Keep what was observed separate from what is inferred,** and say plainly when a cause is unknown.
+
+### The Sources section
+
+Every post that makes factual claims ends with a `## Sources` section. It goes after the ending, and after the appendix if there is one. Rules:
+
+- **List every external source the post links inline,** plus any source a claim relies on without a link. `publish-draft.mjs` refuses a post whose inline links aren't all listed here. Links to the blog's own posts don't need listing.
+- **Group them under short labels when there are more than about eight.** Use a bold line, then the list. Examples:
+  - first-hand accounts;
+  - standards (RFCs);
+  - vendor documentation;
+  - security advisories;
+  - press and analysis.
+- **Format each entry** as author or organisation, then the title as the link (in quotation marks), then the publisher or site, then the date:
+
+  ```markdown
+  - Brantley Coile, "[The PIX](https://coraid.com/b190403-the-pix.html)", Coraid, April 2019.
+  - K. Egevang and P. Francis, "[RFC 1631: The IP Network Address Translator (NAT)](https://www.rfc-editor.org/rfc/rfc1631)", IETF, May 1994.
+  - Cisco Systems, "[PIX Firewall 5.0 Command Reference](https://...)", 1999. [Archived copy](https://web.archive.org/...).
+  ```
+
+- **Take titles and dates from the source itself,** never from memory. If a date can't be found, write "n.d." rather than guessing.
+- **Add an archived copy** (web.archive.org) for any page that's gone, blocked, or likely to move. Old vendor documentation is the usual case. When the original no longer loads, link the archived copy inline as well.
+- **End with a line saying when the links were last checked:** "Links checked October 2026."
+- **Note how first-hand accounts were used.** When the post leans on someone's recollection, say so in the entry, for example "(recollection, written in 2019)", so readers can weigh it.
 
 ## Endings
 

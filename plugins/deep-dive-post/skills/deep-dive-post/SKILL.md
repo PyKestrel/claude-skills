@@ -14,6 +14,7 @@ The output is a **draft** in the local EmDash site, plus a sources ledger. The a
 - `references/style.md`: voice, openings, structure for each post type, depth, sourcing, endings, things to avoid. Read it before outlining.
 - `references/research-team.md`: how many subagents to use, prompt templates for researchers and verifiers, how to act on their verdicts, and the sources-ledger format.
 - `references/3d-scenes.md`: when a scene earns its place, how to reuse one or build a new one, the block syntax, and browser verification.
+- `references/3d-fidelity.md`: how to make a model look real: sourced dimensions, geometry, PBR materials, textures drawn in code, budgets, the escalation ladder (CAD, Blender, glTF, stock, AI), and honest captions. Read it before building or extending a scene.
 - `scripts/posts.mjs`: lists existing posts, categories and tags, or prints one post as Markdown.
 - `scripts/publish-draft.mjs`: turns `drafts/<slug>.md` into an EmDash draft, and rejects broken scene blocks.
 
@@ -83,7 +84,7 @@ Rules for the draft:
 - **Category:** use an existing one (`posts.mjs` lists them) unless the topic plainly needs a new one.
 - **Tags:** lowercase, hyphenated slugs.
 - **Voice and form:** write in the author's first person and follow `style.md` for openings, depth and endings.
-- **Citations:** put the inline link at the claim, pointing to the primary source.
+- **Citations:** put the inline link at the claim, pointing to the primary source. End the post with a `## Sources` section listing every source, in the format in `style.md` ("The Sources section"). Build it from the sources ledger, keeping only the sources the final text actually uses.
 - **Unconfirmed facts:** mark any fact you haven't confirmed as `[VERIFY]` while drafting, so the verifiers can find it.
 - **Formatting the converter supports:**
   - headings `##`/`###`;
@@ -119,6 +120,7 @@ Reread the whole draft once, top to bottom and ideally aloud in your head, again
 - Each section answers one question, and its heading says what that is.
 - There's at least one real artifact: a command with its output, a capture, a header layout or config.
 - Every number has its conditions or its source.
+- The post ends with a `## Sources` section that lists every inline source, with titles and dates taken from the sources themselves. Archived copies are given for dead or blocked pages.
 - What was observed is kept apart from what is inferred.
 - Dead ends and limits are stated.
 - The ending gives the reader something to do.

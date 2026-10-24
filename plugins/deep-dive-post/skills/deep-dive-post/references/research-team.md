@@ -113,7 +113,7 @@ Don't run a second round of verifiers unless more than a quarter of the claims c
 
 ## The sources ledger
 
-Keep `drafts/<slug>.sources.md` next to the draft. The author uses it to review the research, and future updates use it as a map. Format:
+Keep `drafts/<slug>.sources.md` next to the draft. The author uses it to review the research, and future updates use it as a map. It is the private, complete record, including rejected and unverifiable claims. The post's public `## Sources` section is built from it, keeping only the sources the final text cites. Ask the researchers and verifiers to report each source's exact title, author or organisation, and date, and an archived URL if the page is dead or blocked, so that section can be written accurately. Format:
 
 ```markdown
 # Sources: <title>

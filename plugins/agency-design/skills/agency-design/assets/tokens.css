@@ -1,0 +1,149 @@
+/*
+  Starter tokens for the agency-design skill.
+  Keep the names; replace the values with the brand's (type, colour, radius).
+  Every text/surface pair below passes WCAG AA (4.5:1) in both themes.
+*/
+
+:root {
+  color-scheme: light dark;
+
+  /* Type: one neutral workhorse, plus a display face chosen for the brand. */
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-ui);
+
+  /* Fluid scale, ratio about 1.25; body never below 16px. */
+  --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.3rem + 1vw, 2.25rem);
+  --step-3: clamp(2rem, 1.6rem + 2vw, 3.5rem);
+  --step-4: clamp(2.5rem, 1.8rem + 3.5vw, 5.5rem);
+  --step-5: clamp(3rem, 2rem + 5.5vw, 9rem);
+  --leading-body: 1.6;
+  --leading-display: 1;
+  --tracking-display: -0.02em;
+  --tracking-label: 0.02em;
+  --measure: 68ch;
+
+  /* Spacing on an 8px base. Large gaps between sections, small within groups. */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 3rem;
+  --space-6: 4rem;
+  --space-7: 6rem;
+  --space-section: clamp(4rem, 3rem + 6vw, 9rem);
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 3rem);
+  --container: 100rem;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 1.25rem;
+  --radius-pill: 999px;
+
+  /* Colour by purpose, never by hue. Solid values for text: no opacity. */
+  --surface: #ffffff;
+  --surface-2: #f1f3fa;
+  --text: #0a0a0a;
+  --text-2: #4d4d4d;
+  --text-3: #6b6b6b;
+  --border: #e3e5ea;
+  --action: #0a0a0a;
+  --on-action: #ffffff;
+  --accent: #1f4dff;
+  --focus: #1f4dff;
+  --success: #137a3a;
+  --warning: #9a5800;
+  --error: #c4281c;
+  --info: #1f5fbf;
+
+  /* Motion (see references/motion.md). */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 4.56, 0.64, 1);
+  --dur-fast: 0.2s;
+  --dur-base: 0.4s;
+  --dur-slow: 0.8s;
+  --dur-reveal: 1.2s;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #111214;
+    --surface-2: #1b1d21;
+    --text: #f2f2f2;
+    --text-2: #b8b8b8;
+    --text-3: #949494;
+    --border: #2c2f35;
+    --action: #f2f2f2;
+    --on-action: #0a0a0a;
+    --accent: #8aa6ff;
+    --focus: #8aa6ff;
+    --success: #4fcf7f;
+    --warning: #f0a83c;
+    --error: #ff7b6e;
+    --info: #78a9ff;
+  }
+}
+
+:root[data-theme="dark"] {
+  --surface: #111214;
+  --surface-2: #1b1d21;
+  --text: #f2f2f2;
+  --text-2: #b8b8b8;
+  --text-3: #949494;
+  --border: #2c2f35;
+  --action: #f2f2f2;
+  --on-action: #0a0a0a;
+  --accent: #8aa6ff;
+  --focus: #8aa6ff;
+  --success: #4fcf7f;
+  --warning: #f0a83c;
+  --error: #ff7b6e;
+  --info: #78a9ff;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: 400 var(--step-0) / var(--leading-body) var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+p { max-width: var(--measure); text-wrap: pretty; }
+
+img, video { display: block; max-width: 100%; height: auto; }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

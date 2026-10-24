@@ -46,7 +46,9 @@ for (const key of ["title", "slug", "excerpt", "category"]) if (!meta[key]) fail
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(meta.slug)) fail(`slug "${meta.slug}" must be lowercase words joined by hyphens`);
 const tags = (meta.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean);
 
-const content = markdownToPortableText(match[2]).map((block, i) => ({ _key: `${block._type}-${i}`, ...block }));
+// Plain HTML comments (outlines, notes to self) would otherwise render as text; keep only EmDash block comments.
+const body = match[2].replace(/<!--(?!ec:block)[\s\S]*?-->\n?/g, "");
+const content = markdownToPortableText(body).map((block, i) => ({ _key: `${block._type}-${i}`, ...block }));
 
 // Catch scene mistakes here rather than as a silently broken page.
 const sceneBlocks = content.filter((b) => b._type === "scene3d");
@@ -57,6 +59,16 @@ for (const b of content.filter((b) => b._type === "sceneFocus")) {
 	if (!scene) fail("a Scene focus block needs a 3D Scene block earlier in the post");
 	if (!(b.part in scene.parts)) fail(`unknown part "${b.part}"; ${sceneBlocks[0].scene} has: ${Object.keys(scene.parts).join(", ")}`);
 }
+// Every external source linked in the text must also be listed in the closing "Sources" section.
+const textOf = (b) => b.children?.map((c) => c.text).join("").trim() ?? "";
+const sourcesAt = content.findIndex((b) => b._type === "block" && b.style === "h2" && /^sources$/i.test(textOf(b)));
+const linksIn = (blocks) =>
+	new Set(blocks.flatMap((b) => (b.markDefs ?? []).map((d) => d.href)).filter((h) => /^https?:/.test(h ?? "")).map(normalizeUrl));
+const cited = linksIn(sourcesAt < 0 ? content : content.slice(0, sourcesAt));
+if (cited.size && sourcesAt < 0) fail('the post links to sources but has no "## Sources" section at the end (see style.md)');
+const listed = linksIn(sourcesAt < 0 ? [] : content.slice(sourcesAt + 1));
+const missing = [...cited].filter((u) => !listed.has(u));
+if (missing.length) fail(`these inline sources are missing from "## Sources":\n  ${missing.join("\n  ")}`);
 const tableRows = content.filter((b) => b._type === "block" && /^\|.*\|$/.test(b.children?.map((c) => c.text).join("") ?? ""));
 if (tableRows.length) fail("Markdown tables are not supported by the editor; use a list or a code block instead");
 
@@ -98,6 +110,12 @@ console.log(line?.trim() ?? log);
 if (line?.includes("1 skipped")) console.log(`A post with slug "${meta.slug}" already exists; rerun with --update to overwrite it.`);
 console.log(`Admin:  http://localhost:4321/_emdash/admin/`);
 console.log(`Public: http://localhost:4321/posts/${meta.slug} (only once published)`);
+
+// Deep links (#section-9) and http/https or trailing-slash differences count as the same source.
+function normalizeUrl(url) {
+	const u = new URL(url);
+	return `${u.host}${u.pathname.replace(/\/$/, "")}${u.search}`;
+}
 
 function fail(message) {
 	console.error(`publish-draft: ${message}`);

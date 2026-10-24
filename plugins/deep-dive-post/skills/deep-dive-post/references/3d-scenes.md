@@ -34,7 +34,9 @@ If an existing scene almost fits but lacks one part, you can add that part. Add 
 
 ## Build a new scene
 
-A scene is two edits. Read `src/scenes/switch.ts` first: it's the reference implementation and shows every pattern below.
+**First read `3d-fidelity.md`.** It holds the rules that make a model look real rather than like a diagram: sourced dimensions, panels with holes, PBR presets, textures drawn in code, budgets, and honest captions. Then study `src/scenes/pix.ts`, the reference implementation.
+
+A scene is two edits:
 
 1. **Register it** in `plugins/scene3d/parts.mjs`:
    ```js
@@ -44,27 +46,29 @@ A scene is two edits. Read `src/scenes/switch.ts` first: it's the reference impl
    },
    ```
    - `overview` is required, and it is what readers see before the first focus block.
-   - Part labels appear under the model, so write them for readers.
+   - Part labels appear under the model and are announced to screen readers, so write them for readers.
    - Restart the dev server afterwards, because the editor's block definitions are read at startup.
 
 2. **Create `src/scenes/<id>.ts`**, where the file name equals the scene id. It exports `create(stage, opts)`, which returns `buildScene(stage, opts, VIEWS, build)` from `./kit`. The kit already handles:
-   - the renderer and lighting;
-   - camera moves, and drag to rotate (zoom is off so the wheel scrolls the page);
-   - fading the parts out of focus and making the focused part glow;
-   - clicking a part to jump to its section;
-   - resizing, pausing when off screen, and reduced motion.
+   - studio lighting and true-colour tone mapping;
+   - automatic camera framing at any canvas size;
+   - dimming and highlighting, and explode offsets;
+   - picking, so readers can click a part to jump to its section;
+   - render-on-change, pausing, reduced motion, and the context-loss fallback.
 
    You supply three things:
-   - **`VIEWS`**: one `{ eye, at }` per part id, plus `overview`. `eye` is the camera position and `at` is the point it looks at. Point `at` at the part's centre, and pull `eye` back along a diagonal so the part fills about half the frame. The kit moves the camera further out on tall, narrow canvases.
-   - **Geometry**, built inside `build` with `part(id)`, which gives you `mat(color, metalness)` and `box(w, h, d, mat, x, y, z)`. Everything for one part goes in one `part()` group, and each part creates its own materials, so it fades and glows on its own. Chassis, floors and boards that should never highlight go in `part("base")`. For shapes other than boxes, create meshes with `THREE` (re-exported from the kit) and add them to `group`.
-   - **Optional animation**: return `(dt, t, focus) => { ... }` from `build`. It runs every frame unless the reader prefers reduced motion. Use it to make the focused part *do* its job: fans spin, LEDs blink, a packet travels the link. Give self-lit materials `userData.keepEmissive = true` so the highlight doesn't override them.
+   - **A `DIM` table** in millimetres, with a source comment on every value (`3d-fidelity.md` §1).
+   - **`VIEWS`**: one `{ eye, at }` per part id, plus `overview`. Only the direction from `at` to `eye` matters, meaning the angle the camera looks from. The kit frames each part automatically: it centres on the part, then backs off until the part's bounding sphere fits the canvas at any width, on desktop or phone. Choose angles that look *into* the model, usually from above and from the side the part's components face, rather than through a wall or panel that would hide it.
+   - **Geometry**, built inside `build` with `part(id, { explode })`:
+     - Each part gives you `mat(preset)`, `mesh()`, `box(..., radius)` and `instances()`.
+     - Use the helpers in `shapes.ts` (`mm`, `outline`/`rectHole`/`roundHole` + `panel`, `lathe`, `cable`, `ribbon`) and `materials.ts` (`PRESETS`, `boardMaterial`, `chipTop`, `paintBump`).
+     - Everything for one part goes in one `part()` group. Chassis and other scenery go in `part("base")`.
+     - Return `(dt, t, focus) => boolean` to animate. Return `false` when nothing moved, and run loops only while their part is focused.
 
-Style the model like `switch.ts`, which matches the site:
-- stylized boxes rather than realistic modelling;
-- neutral greys and dark plastics, plus at most one functional colour (PCB green, status-LED green);
-- no text inside the scene.
-
-Exaggerate the parts the article explains, and leave out what it doesn't mention.
+Keep the style restrained:
+- neutral greys and period-correct plastics;
+- colour only where the real object has it (PCB green, LEDs);
+- no vendor logos.
 
 ## Put the blocks in the article
 
@@ -88,7 +92,7 @@ You can't sign in to the admin from the built-in browser (it doesn't support pas
 1. Tell the author that you'll publish the post on the local site only, for a moment, to check the scene.
 2. Publish it locally with `publish-draft.mjs <file> --update --publish`.
 3. Open `http://localhost:4321/posts/<slug>` in the browser pane and check:
-   - the canvas renders and the "Loading" text disappears;
+   - the canvas renders, the "Loading" text disappears, and the whole model is in frame at the top of the page;
    - scrolling through each section changes the label under the model to the right part, and the camera frames that part;
    - there are no console errors (401s from the admin toolbar are expected and unrelated);
    - on the `mobile` viewport preset, the model pins to the top and the text is readable underneath it.
