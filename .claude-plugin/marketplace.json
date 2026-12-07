@@ -16,6 +16,11 @@
       "name": "agency-design",
       "source": "./plugins/agency-design",
       "description": "Design and build websites, product UI and motion the way the Clay and Cuberto agencies do: strategy first, one visual idea, token-based systems, purposeful motion with code recipes, accessibility and performance built in."
+    },
+    {
+      "name": "effective-engineering",
+      "source": "./plugins/effective-engineering",
+      "description": "Plan, design and ship code changes with rigor scaled to risk: blast-radius triage, design and contracts for systemic changes, and a red-green-verify loop that repeats until every check passes."
     }
   ]
 }
