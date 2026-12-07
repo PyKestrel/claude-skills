@@ -15,6 +15,7 @@ Update later with `claude plugin marketplace update ariel-skills`, then `claude 
 
 - [deep-dive-post](plugins/deep-dive-post/README.md): research, write, fact-check and draft Cloudflare-style technical blog posts for an EmDash blog.
 - [agency-design](plugins/agency-design/README.md): design and build websites, product UI and motion the way the Clay and Cuberto agencies do.
+- [effective-engineering](plugins/effective-engineering/README.md): plan, design and ship code changes with rigor scaled to risk, in a red-green-verify loop that repeats until every check passes.
 
 ## Adding a skill
 

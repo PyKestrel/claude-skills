@@ -1,0 +1,6 @@
+{
+  "name": "effective-engineering",
+  "description": "Plan, design and ship code changes with rigor scaled to risk: blast-radius triage, design and contracts for systemic changes, a red-green-verify loop that repeats until every check passes, and evidence-backed handoffs.",
+  "version": "0.1.0",
+  "author": { "name": "Ariel Torres" }
+}
