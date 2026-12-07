@@ -2,5 +2,6 @@
   "name": "deep-dive-post",
   "description": "Research, write, fact-check and draft Cloudflare-style technical blog posts for an EmDash blog, with parallel research and verification subagents and optional scroll-driven 3D scenes.",
   "version": "0.1.0",
-  "author": { "name": "Ariel Torres" }
+  "author": { "name": "Ariel Torres" },
+  "license": "MIT"
 }
