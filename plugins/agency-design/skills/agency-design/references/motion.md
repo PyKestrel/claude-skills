@@ -35,7 +35,8 @@ Allowed jobs (Cuberto's four plus Clay's):
 - **reveal progressively,** pacing a long story so each idea lands before the next.
 
 Rules:
-- **The removal test (Clay):** if you removed the animation, would the user lose information? If not, cut it or make it smaller.
+- **The removal test (Clay), for functional motion:** if you removed the animation, would the user lose information? If not, cut it or make it smaller. Feedback, state changes, loading and navigation transitions must pass it.
+- **Brand motion is the exception, and it's rationed.** A design may carry 2–3 named signature moves (a word reveal, a cursor, an elastic divider, a marquee) whose job is identity and continuity rather than information. They must be among the design's declared signature moves, consistent wherever they appear, subtle around content, pausable if they loop, and absent under reduced motion. Anything decorative beyond those few is cut.
 - **Never animate** text while it's being read, form fields while the user types, or a target the user is about to tap. Never use motion as the only cue. Never delay content behind an animation.
 - **One motion language.** Similar interactions share timing and easing; the motion style becomes brand identity like colour and type. Clay writes motion guidelines into its design systems (Corsair); Cuberto sells "Motion Identity" as a brand service.
 - **Real physics:** ease out, never linear for anything that moves through space on its own. Linear is only for things driven by scroll or looping forever (see 3).
@@ -159,7 +160,8 @@ Cuberto's button on every CTA: a domed fill rises from the bottom, the label rol
 .btn {
   position: relative; isolation: isolate; overflow: hidden;
   display: inline-flex; align-items: center; height: 3.6rem; padding: 0 1.75rem;
-  border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 500;
+  border-radius: var(--radius-pill); background: var(--action); color: var(--on-action);
+  font-weight: 500; white-space: nowrap; text-decoration: none;
 }
 .btn__fill {
   position: absolute; inset: 0; z-index: -1; background: var(--accent);
@@ -168,30 +170,42 @@ Cuberto's button on every CTA: a domed fill rises from the bottom, the label rol
 }
 .btn__label { display: inline-block; overflow: hidden; vertical-align: top; }
 .btn__label > span { position: relative; display: block; transition: transform .8s var(--ease-out); }
-.btn__label > span::after { content: attr(data-text); position: absolute; inset: 110% 0 auto 0; }
+.btn__label > span::after {
+  content: attr(data-text); content: attr(data-text) / "";   /* empty alt text: the name isn't read twice */
+  position: absolute; inset: 110% 0 auto 0; color: var(--on-accent, var(--on-action));
+}
 
 @media (hover: hover) and (pointer: fine) {
   .btn { transition: transform .6s cubic-bezier(.34, 5.56, .64, 1); }
   .btn:hover { transform: scaleX(1.02); }
+  .btn:hover .btn__fill { transform: translateY(0); border-radius: 0; }
+  .btn:hover .btn__label > span { transform: translateY(-110%); }
 }
-.btn:is(:hover, :focus-visible) .btn__fill { transform: translateY(0); border-radius: 0; }
-.btn:is(:hover, :focus-visible) .btn__label > span { transform: translateY(-110%); }
+.btn:focus-visible .btn__fill { transform: translateY(0); border-radius: 0; }
+.btn:focus-visible .btn__label > span { transform: translateY(-110%); }
 ```
+
+Check the rolled-in label's contrast against the fill colour, not the button colour. The radius change on the fill is a deliberate exception to "transform and opacity only": it repaints one small element.
 
 ### 5.2 Masked word reveal
 
 Every heading and paragraph on Cuberto's site rises word by word out of a mask, once, as it enters the viewport (1.7s `expo.out`, 0.6s total stagger).
 
-With GSAP 3.13+ (SplitText has built-in masks and keeps the text accessible):
+Don't put the reveal on the hero headline if it's the page's largest element: hiding it until a script loads delays LCP. Reveal the headings further down, or reveal the hero with CSS only.
+
+With GSAP 3.13+ (SplitText has built-in masks and keeps the text accessible). Split after the fonts load, or the line breaks are measured with the fallback font; revert the split when done, because the masks clip descenders:
 
 ```js
 gsap.registerPlugin(ScrollTrigger, SplitText);
-gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-  document.querySelectorAll('[data-reveal]').forEach((el) => {
-    const split = SplitText.create(el, { type: 'words', mask: 'words' });
-    gsap.from(split.words, {
-      yPercent: 120, duration: 1.7, ease: 'expo.out', stagger: { amount: 0.6 },
-      scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+document.fonts.ready.then(() => {
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    document.querySelectorAll('[data-reveal]').forEach((el) => {
+      const split = SplitText.create(el, { type: 'words', mask: 'words' });
+      gsap.from(split.words, {
+        yPercent: 120, duration: 1.7, ease: 'expo.out', stagger: { amount: 0.6 },
+        scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+        onComplete: () => split.revert(),
+      });
     });
   });
 });
@@ -233,8 +247,10 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 
 Media sits in rounded frames (about 20px). The hero unclips from a smaller inset, and every image drifts inside its frame as the page scrolls.
 
+Use `overflow: clip`, not `hidden`: `hidden` makes the frame a scroll container, so `view()` tracks the frame (which never scrolls) and the image never moves.
+
 ```css
-.frame { position: relative; overflow: hidden; border-radius: 20px; aspect-ratio: 16 / 9; }
+.frame { position: relative; overflow: clip; border-radius: 20px; aspect-ratio: 16 / 9; }
 .frame > img, .frame > video { position: absolute; inset: -10% 0; width: 100%; height: 120%; object-fit: cover; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -245,15 +261,29 @@ Media sits in rounded frames (about 20px). The hero unclips from a smaller inset
 @keyframes drift { from { translate: 0 -8%; } to { translate: 0 8%; } }
 ```
 
-Hero entrance (time-based, once):
+Hero entrance (time-based, once). Hold the start state in CSS so the frame doesn't flash at full size before the script arrives, and release it if the script never runs:
 
-```js
-gsap.fromTo('.hero .frame',
-  { clipPath: 'inset(5% 10% round 20px)', scale: 0.9 },
-  { clipPath: 'inset(0% 0% round 20px)', scale: 1, duration: 2.5, ease: 'expo.out' });
+```html
+<script>document.documentElement.classList.add('js');</script>
 ```
 
-Where `animation-timeline` isn't supported, the CSS above leaves the image still, which is an acceptable fallback; use ScrollTrigger (`gsap.fromTo(img, { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: frame, scrub: true } })`) if the drift matters.
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero .frame { clip-path: inset(5% 10% round 20px); transform: scale(.9); }
+}
+```
+
+```js
+gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+  gsap.fromTo('.hero .frame',
+    { clipPath: 'inset(5% 10% round 20px)', scale: 0.9 },
+    { clipPath: 'inset(0% 0% round 20px)', scale: 1, duration: 2.5, ease: 'expo.out' });
+});
+```
+
+If GSAP may fail to load, remove the `js` class after a timeout so the frame isn't stuck small. Use `transform: scale()` in that CSS rather than the `scale` property, which would stack with GSAP's transform.
+
+Firefox doesn't support `animation-timeline` yet, so there the image stays still, which is an acceptable fallback. Use ScrollTrigger (`gsap.fromTo(img, { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: frame, scrub: true } })`) if the drift matters everywhere.
 
 ### 5.4 Cursor follower
 
@@ -278,7 +308,13 @@ How it works, if you build your own: each `pointermove` re-targets one tween to 
 
 ### 5.5 Magnetic element
 
-The element moves 20% of the pointer's offset from its centre, attaching fast (.2s) and releasing slowly (.7s). Use it on a few round buttons or icons, not on every link.
+The element moves 20% of the pointer's offset from its centre, attaching fast (.2s) and releasing slowly (.7s). Use it on a few round buttons or icons, not on every link. It is the one allowed exception to "don't move a target the user is about to tap": the pull is toward the pointer, so the click still lands, and it only runs with a mouse.
+
+Put `data-magnetic` on a wrapper around the button, not on the button itself. The inline `transition` below replaces every stylesheet transition on the element it's set on, which would kill the button's own hover effects.
+
+```html
+<span class="magnetic" data-magnetic><a class="btn" href="/docs">…</a></span>
+```
 
 ```js
 if (matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -303,24 +339,40 @@ if (matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motio
 
 A giant, light-weight (300) line of type that loops forever, used by Cuberto as the "Next project" outro of every case study, often with the cursor previewing the next project's video. Cuberto's library, `reeller` (GSAP), also couples speed to scroll velocity and supports drag.
 
+Anything that moves on its own for more than 5 seconds needs a pause control (WCAG 2.2.2, level A); `prefers-reduced-motion` doesn't count as one.
+
 ```html
 <div class="marquee">
   <span class="sr-only">Next project</span>
   <div class="marquee__track" aria-hidden="true">
     <span>Next project&nbsp;—&nbsp;</span><span>Next project&nbsp;—&nbsp;</span>
   </div>
+  <button class="marquee__toggle" type="button" aria-pressed="false">Pause animation</button>
 </div>
 ```
 
 ```css
-.marquee { overflow: hidden; }
+.marquee { position: relative; overflow: clip; }
 .marquee__track { display: flex; width: max-content; animation: marquee 20s linear infinite; }
 .marquee__track > span { flex: none; min-width: 100vw; font-size: clamp(4rem, 12vw, 16rem); font-weight: 300; letter-spacing: -.05em; }
+.marquee.is-paused .marquee__track, .marquee.is-offscreen .marquee__track { animation-play-state: paused; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .marquee__track { animation: none; } }
 ```
 
-Pause it off-screen with an IntersectionObserver that toggles `animation-play-state`.
+```js
+document.querySelectorAll('.marquee').forEach((m) => {
+  const toggle = m.querySelector('.marquee__toggle');
+  toggle.addEventListener('click', () => {
+    const paused = m.classList.toggle('is-paused');
+    toggle.setAttribute('aria-pressed', String(paused));
+    toggle.textContent = paused ? 'Play animation' : 'Pause animation';
+  });
+  new IntersectionObserver(([e]) => m.classList.toggle('is-offscreen', !e.isIntersecting)).observe(m);
+});
+```
+
+Style the toggle as a small round icon button in a corner; it can be visually quiet, but it must be focusable and visible.
 
 ### 5.7 Elastic divider
 
@@ -332,8 +384,13 @@ A 1px line that bends toward the pointer and wobbles back when it leaves (`elast
 </svg>
 ```
 
+```css
+.divider { display: block; width: 100%; height: 100px; overflow: visible; }
+```
+
 ```js
-document.querySelectorAll('.divider').forEach((svg) => {
+const canBend = matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (canBend) document.querySelectorAll('.divider').forEach((svg) => {
   const path = svg.querySelector('path');
   const c = { x: 500, y: 50 };
   const draw = () => path.setAttribute('d', `M0 50 Q${c.x} ${c.y} 1000 50`);
@@ -348,7 +405,7 @@ document.querySelectorAll('.divider').forEach((svg) => {
 });
 ```
 
-Give the SVG a tall enough hit area (about 100px) and skip the listeners on touch and reduced motion.
+On touch and with reduced motion it stays a straight line.
 
 ### 5.8 Headline window over chasing shapes
 

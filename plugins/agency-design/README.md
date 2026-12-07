@@ -9,7 +9,7 @@ It's distilled from Clay's UX Guide, Web Design Guide and brand articles, Cubert
 - **Motion:** measured easing and timing, touch and reduced-motion guards, and 14 code recipes built from Cuberto's open-source effects. They include the pill CTA, word reveal, media parallax, cursor follower, magnetic element, marquee, elastic divider, SVG distortion, image sequence, smooth scroll and page transitions.
 - **Signatures:** both house styles side by side, lessons from their case studies by problem type, and a library of signature moves.
 - **Research:** method selection, sample sizes, interview and usability-test scripts, user flows, journey maps and metrics.
-- **Starter tokens:** `assets/tokens.css`, with a fluid type scale, 8px spacing, colour by purpose in light and dark (every text pair passes WCAG AA), and motion curves.
+- **Starter tokens:** `assets/tokens.css`, with a fluid type scale, 8px spacing, colour by purpose in light and dark (every text pair passes WCAG AA), and motion curves. `scripts/contrast.py` re-checks the pairs after you change the colours.
 
 ## Install
 

@@ -2,6 +2,7 @@
   Starter tokens for the agency-design skill.
   Keep the names; replace the values with the brand's (type, colour, radius).
   Every text/surface pair below passes WCAG AA (4.5:1) in both themes.
+  Re-check after changing colours: python3 <skill-dir>/scripts/contrast.py tokens.css
 */
 
 :root {
@@ -41,21 +42,23 @@
   --radius-md: 1.25rem;
   --radius-pill: 999px;
 
-  /* Colour by purpose, never by hue. Solid values for text: no opacity. */
-  --surface: #ffffff;
-  --surface-2: #f1f3fa;
-  --text: #0a0a0a;
-  --text-2: #4d4d4d;
-  --text-3: #6b6b6b;
-  --border: #e3e5ea;
-  --action: #0a0a0a;
-  --on-action: #ffffff;
-  --accent: #1f4dff;
-  --focus: #1f4dff;
-  --success: #137a3a;
-  --warning: #9a5800;
-  --error: #c4281c;
-  --info: #1f5fbf;
+  /* Colour by purpose, never by hue. Solid values for text: no opacity.
+     light-dark(light value, dark value) follows color-scheme, so each token is defined once. */
+  --surface: light-dark(#ffffff, #111214);
+  --surface-2: light-dark(#f1f3fa, #1b1d21);
+  --text: light-dark(#0a0a0a, #f2f2f2);
+  --text-2: light-dark(#4d4d4d, #b8b8b8);
+  --text-3: light-dark(#6b6b6b, #949494);
+  --border: light-dark(#e3e5ea, #2c2f35);
+  --action: light-dark(#0a0a0a, #f2f2f2);
+  --on-action: light-dark(#ffffff, #0a0a0a);
+  --accent: light-dark(#1f4dff, #8aa6ff);
+  --on-accent: light-dark(#ffffff, #0a0a0a);
+  --focus: light-dark(#1f4dff, #8aa6ff);
+  --success: light-dark(#137a3a, #4fcf7f);
+  --warning: light-dark(#9a5800, #f0a83c);
+  --error: light-dark(#c4281c, #ff7b6e);
+  --info: light-dark(#1f5fbf, #78a9ff);
 
   /* Motion (see references/motion.md). */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -67,41 +70,8 @@
   --dur-reveal: 1.2s;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --surface: #111214;
-    --surface-2: #1b1d21;
-    --text: #f2f2f2;
-    --text-2: #b8b8b8;
-    --text-3: #949494;
-    --border: #2c2f35;
-    --action: #f2f2f2;
-    --on-action: #0a0a0a;
-    --accent: #8aa6ff;
-    --focus: #8aa6ff;
-    --success: #4fcf7f;
-    --warning: #f0a83c;
-    --error: #ff7b6e;
-    --info: #78a9ff;
-  }
-}
-
-:root[data-theme="dark"] {
-  --surface: #111214;
-  --surface-2: #1b1d21;
-  --text: #f2f2f2;
-  --text-2: #b8b8b8;
-  --text-3: #949494;
-  --border: #2c2f35;
-  --action: #f2f2f2;
-  --on-action: #0a0a0a;
-  --accent: #8aa6ff;
-  --focus: #8aa6ff;
-  --success: #4fcf7f;
-  --warning: #f0a83c;
-  --error: #ff7b6e;
-  --info: #78a9ff;
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -124,6 +94,8 @@ h1, h2, h3 {
 p { max-width: var(--measure); text-wrap: pretty; }
 
 img, video { display: block; max-width: 100%; height: auto; }
+
+figure { margin: 0; }
 
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 

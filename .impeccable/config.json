@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(0.34, 4.56, 0.64, 1)",
+        "createdAt": "2026-10-24T14:54:53.208Z",
+        "reason": "Claude: intentional token measured from cuberto.com production CSS; documented in references/motion.md as a hover-only spring for tiny scale deltas on pointer:fine devices"
+      }
+    ]
+  }
+}

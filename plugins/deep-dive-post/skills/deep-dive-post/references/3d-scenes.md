@@ -91,7 +91,7 @@ You can't sign in to the admin from the built-in browser (it doesn't support pas
 
 1. Tell the author that you'll publish the post on the local site only, for a moment, to check the scene.
 2. Publish it locally with `publish-draft.mjs <file> --update --publish`.
-3. Open `http://localhost:4321/posts/<slug>` in the browser pane and check:
+3. Open the public URL that `publish-draft.mjs` printed in the browser pane and check:
    - the canvas renders, the "Loading" text disappears, and the whole model is in frame at the top of the page;
    - scrolling through each section changes the label under the model to the right part, and the camera frames that part;
    - there are no console errors (401s from the admin toolbar are expected and unrelated);

@@ -23,7 +23,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { exitWith, fromSite } from "./site.mjs";
+import { exitWith, fromSite, postPath } from "./site.mjs";
 
 const { markdownToPortableText } = await fromSite("emdash/client").catch(exitWith);
 // The 3D scene blocks only exist on sites that have the scene plugin installed.
@@ -109,7 +109,8 @@ const line = log.split("\n").find((l) => l.includes("Content:"));
 console.log(line?.trim() ?? log);
 if (line?.includes("1 skipped")) console.log(`A post with slug "${meta.slug}" already exists; rerun with --update to overwrite it.`);
 console.log(`Admin:  http://localhost:4321/_emdash/admin/`);
-console.log(`Public: http://localhost:4321/posts/${meta.slug} (only once published)`);
+const database = args.find((a) => a.startsWith("--database="))?.slice("--database=".length);
+console.log(`Public: http://localhost:4321${postPath(meta.slug, database)} (only once published)`);
 
 // Deep links (#section-9) and http/https or trailing-slash differences count as the same source.
 function normalizeUrl(url) {

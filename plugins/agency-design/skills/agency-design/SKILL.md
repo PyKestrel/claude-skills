@@ -21,7 +21,8 @@ Read each one when you reach the step that needs it.
 - `references/motion.md`: the jobs motion may do, measured timing and easing, touch and reduced-motion guards, and fourteen code recipes. The recipes cover the CTA, word reveal, media parallax, cursor follower, magnetic element, marquee, elastic divider, SVG distortion, image sequence, smooth scroll, page transitions and others.
 - `references/signatures.md`: both agencies' measured house styles, lessons from their case studies by problem type, and a library of signature moves with when to use each.
 - `references/research.md`: choosing research methods, sample sizes, interview and test scripts, user flows, journey maps, metrics.
-- `assets/tokens.css`: starter tokens. It has a fluid type scale, 8px spacing, colour named by purpose in light and dark (every text pair passes WCAG AA), the motion curves, focus styles and a reduced-motion rule. Copy it in, then replace the values.
+- `assets/tokens.css`: starter tokens. It has a fluid type scale, 8px spacing, colour named by purpose with light and dark values in `light-dark()` (every text pair passes WCAG AA), the motion curves, focus styles and a reduced-motion rule. Copy it in, then replace the values.
+- `scripts/contrast.py`: checks every text and surface pair in a tokens file against WCAG AA, in both themes. Run `python3 <skill-dir>/scripts/contrast.py path/to/tokens.css` after changing colours.
 
 `<skill-dir>` means this skill's own folder.
 
@@ -86,8 +87,9 @@ Before any styling:
 Set tokens before components. Copy `assets/tokens.css`, or extend the project's existing tokens, and replace the values with the direction's type, colour and radius.
 - Choose the display typeface deliberately; type is the cheapest way to stand out.
 - Name colour tokens by purpose, and define them for both light and dark.
+- Run `scripts/contrast.py` on the tokens and fix every failing pair before building on them.
 
-Read `visual-design.md`, sections 3–5, while doing this.
+Read `visual-design.md` now; sections 3–5 cover this step, and the rest applies in step 6.
 
 ### 6. Build the key page first
 
@@ -100,7 +102,7 @@ Then extend the approved system to the remaining pages and components.
 
 ### 7. Check it in a browser
 
-Open the result in whichever browser this session has: the built-in browser pane, Claude in Chrome, or a headless screenshot tool. Then:
+Open the result in whichever browser this session has: the built-in browser pane, Claude in Chrome, or a headless screenshot tool. Browser tools often can't act on `file://` pages, so serve a standalone file over HTTP first (for example `python3 -m http.server` in its folder). A throttled preview tab can run at a few frames per second and make reveals look stuck; wait, or set `gsap.ticker.lagSmoothing(0)` while inspecting, before calling motion broken. Then:
 - screenshot it at 375, 768 and 1440 pixels wide, and look at each screenshot;
 - tab through it to check the focus order and that focus is visible;
 - read the console for errors;
@@ -132,7 +134,8 @@ Go through this list and fix every failure. In critique mode, report each failur
   - Contrast is at least 4.5:1 (3:1 for large text) everywhere, including footers and text over images.
 - **Space and consistency:** spacing follows an 8px rhythm, with large gaps between sections and small gaps within groups. There is one radius language and one icon style.
 - **Motion:**
-  - Every animation passes the removal test: take it away, and the user loses information.
+  - Functional motion (feedback, state, loading, navigation) passes the removal test: take it away, and the user loses information.
+  - Decorative motion is limited to the 2–3 declared signature moves (`motion.md`, section 1), and anything that loops can be paused.
   - Timing and easing are consistent.
   - It works with touch and with reduced motion.
   - Nothing animates while it is being read, typed into or tapped.
